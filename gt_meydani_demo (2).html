@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GT Meydanı</title>
+<style>
+:root{color-scheme:dark;--bg:#090b10;--panel:#141923;--line:#273142;--muted:#aab4c4;--accent:#9b87ff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20213a 0,#090b10 48%);font:16px system-ui;color:#f5f6fa}
+main{max-width:720px;margin:auto;padding:24px 16px 60px}
+header{text-align:center;padding:24px 10px 18px}h1{font-size:32px;margin:0 0 8px;letter-spacing:.5px}header p{color:var(--muted);margin:0}
+.pill{display:inline-block;border:1px solid #554b87;color:#d8d0ff;padding:6px 11px;border-radius:99px;font-size:12px;margin-bottom:12px}
+.card{background:#141923eF;border:1px solid var(--line);border-radius:18px;padding:18px;margin:14px 0;box-shadow:0 12px 35px #0005}
+h2{font-size:18px;margin:0 0 14px}label{display:block;color:#d7dbea;font-size:13px;margin:12px 0 6px}
+input{width:100%;padding:13px;border-radius:11px;border:1px solid #344056;background:#0c111a;color:white;font-size:16px}
+button{border:0;border-radius:11px;padding:12px 16px;background:var(--accent);color:#100d20;font-weight:750;font-size:15px;cursor:pointer}
+button.secondary{background:#252e3e;color:#eef1f8}button:disabled{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row button{flex:1}
+.note{font-size:13px;color:var(--muted);line-height:1.5}.warning{border-left:3px solid #e5b45c;padding:10px 12px;background:#2a2418;border-radius:8px;color:#f2dfb7;font-size:13px;line-height:1.5}
+.member{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--line)}.member:last-child{border:0}.handle{font-weight:700}.sub{font-size:12px;color:var(--muted);margin-top:3px}
+a{color:#c5baff;text-decoration:none}.empty{color:var(--muted);text-align:center;padding:18px 0}
+footer{text-align:center;color:#7f8a9c;font-size:12px;margin-top:25px}
+</style>
+</head>
+<body><main>
+<header><span class="pill">ÜCRETSİZ • TOPLULUK</span><h1>GT MEYDANI</h1><p>Takipleş, destek ol, birlikte büyüyelim. 🖤</p></header>
+<div class="card">
+<h2>Topluluğa katıl</h2>
+<p class="note">Yalnızca Instagram kullanıcı adını ekle. Şifre veya doğrulama kodu istenmez.</p>
+<label for="handle">Instagram kullanıcı adın</label>
+<input id="handle" maxlength="30" placeholder="ör. ibrahim" autocomplete="off">
+<label for="about">Kısa not (isteğe bağlı)</label>
+<input id="about" maxlength="70" placeholder="Örn. Aktifim, geri takip yapıyorum">
+<div class="row"><button id="add">Listeye ekle</button><button class="secondary" id="clear">Bu cihazdaki listeyi temizle</button></div>
+<p class="note" id="status" aria-live="polite"></p>
+</div>
+<div class="card">
+<h2>GT listesi</h2><p class="note">Bir kullanıcıyı takip ettikten sonra Instagram'da takip işlemini kendin tamamla. Bu demo listeyi yalnızca bu cihazda saklar.</p>
+<div id="members"><div class="empty">Henüz üye eklenmedi.</div></div>
+</div>
+<div class="warning">Güvenlik: Instagram şifreni, giriş kodunu veya oturum çerezlerini kimseye verme. Bu sayfa Instagram'a bağlı değildir ve otomatik takip yapmaz.</div>
+<footer>GT Meydanı • İlk taslak / yerel demo</footer>
+</main>
+<script>
+const key='gt_meydani_members_v1';
+const $=id=>document.getElementById(id);
+function load(){try{return JSON.parse(localStorage.getItem(key)||'[]')}catch{return []}}
+function save(data){localStorage.setItem(key,JSON.stringify(data))}
+function render(){
+ const list=load(), root=$('members'); root.innerHTML='';
+ if(!list.length){root.innerHTML='<div class="empty">Henüz üye eklenmedi.</div>';return}
+ list.slice().reverse().forEach((m,i)=>{
+  const row=document.createElement('div');row.className='member';
+  const info=document.createElement('div');
+  const name=document.createElement('div');name.className='handle';name.textContent='@'+m.handle;
+  const note=document.createElement('div');note.className='sub';note.textContent=m.about||'GT için burada';
+  info.append(name,note);
+  const link=document.createElement('a');link.href='https://www.instagram.com/'+encodeURIComponent(m.handle)+'/';link.target='_blank';link.rel='noopener';link.textContent='Profili aç ↗';
+  row.append(info,link);root.append(row);
+ });
+}
+$('add').onclick=()=>{
+ let handle=$('handle').value.trim().replace(/^@/,'').replace(/\s/g,'');
+ const about=$('about').value.trim();
+ if(!/^[A-Za-z0-9._]{1,30}$/.test(handle)){$('status').textContent='Geçerli bir Instagram kullanıcı adı yaz.';return}
+ const list=load();
+ if(list.some(x=>x.handle.toLowerCase()===handle.toLowerCase())){$('status').textContent='Bu kullanıcı adı zaten listede.';return}
+ list.push({handle,about});save(list);$('handle').value='';$('about').value='';$('status').textContent='Bu cihazdaki listeye eklendi.';render();
+};
+$('clear').onclick=()=>{if(confirm('Bu cihazda kayıtlı liste silinsin mi?')){localStorage.removeItem(key);$('status').textContent='Liste temizlendi.';render()}};
+render();
+</script></body></html>
